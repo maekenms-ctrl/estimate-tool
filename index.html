@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta name="ark-ver" content="ca7642eb88">
+<meta name="ark-ver" content="e3648fb6be">
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
@@ -414,6 +414,12 @@ html.locked,html.locked body{overflow:hidden;}
   .est-bar .eb-sum small{font-size:10.5px;opacity:.7;} .est-bar .eb-sum b{font-size:20px;color:var(--accent,#e4ff1a);font-family:'JetBrains Mono',monospace;}
   body.est-create{padding-bottom:calc(76px + env(safe-area-inset-bottom));}
 }
+/* 12/2 初度登録（和暦で入れる） */
+.fr-w{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.fr-w select,.fr-w input{width:auto;min-width:0;}
+.fr-w .fr-g{width:5.2em;} .fr-w .fr-y{width:3.4em;text-align:center;} .fr-w .fr-m{width:4.2em;}
+.fr-w .fr-u{font-size:13px;color:var(--muted,#999);}
+.fr-w .fr-ad{font-size:12px;color:var(--muted,#999);margin-left:4px;white-space:nowrap;}
 </style>
 <style>html{touch-action:pan-x pan-y;}button,.btn,.selbtn,.tab-btn,.sw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}</style>
 <script>
@@ -516,7 +522,7 @@ html.locked,html.locked body{overflow:hidden;}
         <div class="field span2 est-vd"><label>車台番号</label><input id="c-chassis" placeholder="例：ZVW30-5237294" autocapitalize="characters" oninput="updateCust()"></div>
         <div class="field est-vd"><label>型式指定番号</label><input id="c-typeno" inputmode="numeric" placeholder="例：12604" oninput="updateCust()"></div>
         <div class="field est-vd"><label>類別区分番号</label><input id="c-ruino" inputmode="numeric" placeholder="例：0042" oninput="updateCust()"></div>
-        <div class="field est-vd"><label>初度登録（年月）</label><input type="month" id="c-firstreg" onchange="updateCust();render()"><div class="rate-hint" id="c-firstreg-era" style="text-align:left;margin-top:3px"></div></div>
+        <div class="field est-vd"><label>初度登録（和暦）</label><input type="hidden" id="c-firstreg"><span id="c-firstreg-w"></span><div class="rate-hint" id="c-firstreg-era" style="text-align:left;margin-top:3px"></div></div>
         <div class="field span2 est-vd"><label>走行距離（km）</label><div style="display:flex;gap:8px"><input id="c-mileage" inputmode="numeric" pattern="[0-9]*" placeholder="例：45678" oninput="this.value=this.value.replace(/[^0-9]/g,'');updateCust()" style="flex:1"><label class="btn odo-btn">🚗 メーターから読む<input type="file" accept="image/*" style="display:none" onchange="odoFromFile(this)"></label></div></div>
         <div class="field span2"><label>登録番号</label><input id="c-plate" placeholder="品川 300 あ 12-34" oninput="updateCust()"><div id="c-wbhint"></div></div>
         <div class="field"><label>車体色（カラー番号）</label><input id="c-color" placeholder="例：070" oninput="updateCust()"></div>
@@ -1936,7 +1942,7 @@ let EST_VD_OPEN=false; try{ EST_VD_OPEN=localStorage.getItem('est-vd-open')==='1
 function estVdFold(v){ EST_VD_OPEN=v===undefined?!EST_VD_OPEN:!!v; try{ localStorage.setItem('est-vd-open',EST_VD_OPEN?'1':'0'); }catch(e){} _estVdPaint(); }
 function _estVdPaint(){ const c=document.getElementById('sec-cust'); if(c) c.classList.toggle('vd-open',EST_VD_OPEN); const t=document.querySelector('#est-vd-t i'); if(t) t.textContent=EST_VD_OPEN?'▲ 畳む':'▼ 開く'; _estVdSum(); }
 function _estVdSum(){ const g=id=>((document.getElementById(id)||{}).value||'').trim(); const e=document.getElementById('est-vd-sum'); if(!e) return;
-  const fr=g('c-firstreg'), era=((document.getElementById('c-firstreg-era')||{}).textContent||'').trim();
+  const fr=g('c-firstreg'), era=fr?_ymEra(fr):'';
   const L=[g('c-chassis')&&'車台 '+g('c-chassis'), (g('c-typeno')||g('c-ruino'))&&'型式指定 '+[g('c-typeno'),g('c-ruino')].filter(Boolean).join('-'), fr&&'初度 '+(era||fr), g('c-mileage')&&g('c-mileage')+'km'].filter(Boolean);
   e.textContent=L.length?L.join('　'):'車台番号・型式指定番号・類別区分番号・初度登録・走行距離（車検証を読むと自動で入ります）'; }
 document.addEventListener('DOMContentLoaded',()=>{ try{ _estVdPaint(); }catch(e){} });
@@ -2014,7 +2020,7 @@ function updateCust(){
   customer.mileage=document.getElementById('c-mileage').value;
   {const a=document.getElementById('c-typeno').value.trim(),b=document.getElementById('c-ruino').value.trim(); customer.typeNo=a||b?`${a}-${b}`:'';}
   customer.plate=document.getElementById('c-plate').value;
-  { const f=document.getElementById('c-firstreg'); if(f){ customer.firstReg=f.value; const e=document.getElementById('c-firstreg-era'); if(e) e.textContent=_ymEra(customer.firstReg)+(_oldCar()?' → 部品代×1.5':''); } }
+  { const f=document.getElementById('c-firstreg'); if(f){ customer.firstReg=f.value; const e=document.getElementById('c-firstreg-era'); if(e) e.textContent=_oldCar()?'年式 平成28年以前 → 部品代×1.5':''; } }
   customer.color=document.getElementById('c-color').value;
   customer.date=document.getElementById('c-date').value;
   customer.staff=document.getElementById('c-staff').value;
@@ -2068,7 +2074,7 @@ function fillCustForm(){
   document.getElementById('c-chassis').value=customer.chassis||'';
   document.getElementById('c-mileage').value=customer.mileage||'';
   {const tn=String(customer.typeNo||'').split('-'); document.getElementById('c-typeno').value=tn[0]||''; document.getElementById('c-ruino').value=tn[1]||'';}
-  { const f=document.getElementById('c-firstreg'); if(f){ f.value=customer.firstReg||''; const e=document.getElementById('c-firstreg-era'); if(e) e.textContent=_ymEra(customer.firstReg)+(_oldCar()?' → 部品代×1.5':''); } }
+  { const f=document.getElementById('c-firstreg'); if(f){ f.value=customer.firstReg||''; _frSyncEst(); const e=document.getElementById('c-firstreg-era'); if(e) e.textContent=_oldCar()?'年式 平成28年以前 → 部品代×1.5':''; } }
   document.getElementById('c-plate').value=customer.plate||'';
   document.getElementById('c-color').value=customer.color||'';
   document.getElementById('c-date').value=customer.date||todayStr();
@@ -2078,6 +2084,25 @@ function fillCustForm(){
 }
 // 工賃単価（11/18：スペシャリティカー ¥15,000 を追加）
 // 初度登録（YYYY-MM）→「2015年3月（平成27年3月）」。年式が平成28年（2016年）以前なら古い車（部品代×1.5）
+// ── 12/2：初度登録を和暦（令和・平成・昭和）で入れる。中で持つのは今までどおり西暦の「YYYY-MM」。横に西暦を小さく出す ──
+const FR_ERA={'令和':2018,'平成':1988,'昭和':1925};
+function _frToYm(g,y,m){ y=String(y||'').normalize('NFKC').replace(/元/,'1').replace(/\D/g,''); m=+m||0; if(!FR_ERA[g]||!y||!m||m<1||m>12) return ''; const Y=FR_ERA[g]+(+y); if(+y<1||+y>64) return ''; return Y+'-'+String(m).padStart(2,'0'); }
+function _frParts(ym){ const mm=String(ym||'').match(/^(\d{4})-(\d{1,2})/); if(!mm) return {g:'令和',y:'',m:''}; const Y=+mm[1], mo=+mm[2], k=Y*100+mo;
+  const g=k>=201905?'令和':k>=198902?'平成':'昭和'; return {g,y:String(Y-FR_ERA[g]),m:String(mo)}; }
+function _frAD(ym){ const mm=String(ym||'').match(/^(\d{4})-(\d{1,2})/); return mm?`西暦 ${+mm[1]}年${+mm[2]}月`:''; }
+function _frHtml(ym,cb){ const p=_frParts(ym);
+  return `<span class="fr-w" data-cb="${cb}"><select class="fr-g" onchange="_frChange(this)">${Object.keys(FR_ERA).map(g=>`<option${g===p.g?' selected':''}>${g}</option>`).join('')}</select>`
+    +`<input class="fr-y" inputmode="numeric" maxlength="2" placeholder="年" value="${p.y}" oninput="_frChange(this)" onchange="_frChange(this)"><span class="fr-u">年</span>`
+    +`<select class="fr-m" onchange="_frChange(this)"><option value="">月</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${String(i+1)===p.m?' selected':''}>${i+1}</option>`).join('')}</select><span class="fr-u">月</span>`
+    +`<small class="fr-ad">${_frAD(ym)}</small></span>`; }
+function _frChange(el){ const w=el.closest('.fr-w'); if(!w) return; const ad=w.querySelector('.fr-ad'), cb=window[w.dataset.cb];
+  const g=w.querySelector('.fr-g').value, y=w.querySelector('.fr-y').value.trim(), m=w.querySelector('.fr-m').value;
+  if(!y&&!m){ if(ad) ad.textContent=''; if(typeof cb==='function') cb(''); return; }   // 年も月も消した → 初度登録なし
+  const ym=_frToYm(g,y,m);
+  if(!ym){ if(ad) ad.textContent=y&&m?'（年が正しくありません）':''; return; }   // 入れている途中
+  if(ad) ad.textContent=_frAD(ym); if(typeof cb==='function') cb(ym); }
+function estFR(ym){ const f=document.getElementById('c-firstreg'); if(f) f.value=ym; updateCust(); render(); }
+function _frSyncEst(){ const w=document.getElementById('c-firstreg-w'), f=document.getElementById('c-firstreg'); if(w&&f) w.innerHTML=_frHtml(f.value,'estFR'); }
 function _ymEra(ym){ const m=String(ym||'').match(/^(\d{4})-(\d{1,2})/); if(!m) return ''; const y=+m[1], mo=+m[2], k=y*100+mo;
   const [g,b]=k>=201905?['令和',2018]:k>=198902?['平成',1988]:k>=192601?['昭和',1925]:['',0]; if(!g) return `${y}年${mo}月`;
   const n=y-b; return `${y}年${mo}月（${g}${n===1?'元':n}年${mo}月）`; }
@@ -3597,7 +3622,7 @@ function applyVehicleInfo(info,source){
     } else msgs.push('カラー '+info.color+'（塗装タイプは未登録：選んで保存すると次回から自動で入ります）');
   }
   if(info.expiry) msgs.push('車検満了 '+info.expiry);
-  { const m=String(info.firstReg||'').match(/^(\d{4})\/(\d{2})$/); if(m&&+m[2]>=1&&+m[2]<=12){ const f=document.getElementById('c-firstreg'); if(f) f.value=m[1]+'-'+m[2]; customer.firstReg=m[1]+'-'+m[2]; msgs.push('初度登録 '+_ymEra(customer.firstReg)+(_oldCar()?'（平成28年以前：部品代×1.5）':'')); } }
+  { const m=String(info.firstReg||'').match(/^(\d{4})\/(\d{2})$/); if(m&&+m[2]>=1&&+m[2]<=12){ const f=document.getElementById('c-firstreg'); if(f){ f.value=m[1]+'-'+m[2]; _frSyncEst(); } customer.firstReg=m[1]+'-'+m[2]; msgs.push('初度登録 '+_ymEra(customer.firstReg)+(_oldCar()?'（平成28年以前：部品代×1.5）':'')); } }
   updateCust(); try{ render(); }catch(e){}
   if(info.chassis||info.typeNo||info.firstReg) try{ estVdFold(true); }catch(e){}   // 11/27夕：読み取った車両情報が見えるように「車両の詳細」を開く
   const box=document.getElementById('scan-result');
@@ -3650,7 +3675,7 @@ function estAimOpen(){
 function _estSR(){
   if(window.SHAKEN&&window.SHAKEN.scan) return Promise.resolve(window.SHAKEN);
   if(_srP) return _srP;
-  _srP=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='../work-board/shaken-read.js?v=2026-11-27';
+  _srP=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='../work-board/shaken-read.js?v=2026-12-02';
     s.onload=()=>window.SHAKEN&&window.SHAKEN.scan?res(window.SHAKEN):rej(new Error('読み取りの部品を読み込めませんでした'));
     s.onerror=()=>{ _srP=null; rej(new Error('読み取りの部品を読み込めませんでした。電波の良い所で、もう一度押してください')); }; document.head.appendChild(s); });
   return _srP;
@@ -3729,9 +3754,9 @@ async function openQRScanner(){
   try{ _busy('読み取りの準備をしています…'); await _estSR(); }catch(e){ _busy(null); toast(_errMsg(e),6000); return; }
   _busy(null);
   const ov=document.createElement('div'); ov.className='cam-ov';
-  ov.innerHTML=`<div class="cam-head">車検証のQRコードにカメラを向けてください<br><small>右側の2つ → 左側の3つ の順に、1つずつ近づけて映すと確実です</small></div>
+  ov.innerHTML=`<div class="cam-head">車検証のQRコードにカメラを向けてください<br><small>QRは1つずつ近づけて映すと確実です（普通車は5個、軽自動車は本証2個・記録事項6個）。読めたQRは覚えておくので、順番は自由です</small></div>
     <div class="cam-wrap"><video playsinline muted autoplay></video><div class="cam-frame"></div></div>
-    <div class="cam-status" id="cam-status">0 / 5 読み取り</div>
+    <div class="cam-status" id="cam-status">QRコードを探しています…</div>
     <div class="cam-btns"><button type="button" class="btn" id="cam-close">閉じる</button><button type="button" class="btn btn-primary" id="cam-done">この内容で反映</button></div>`;
   document.body.appendChild(ov);
   const video=ov.querySelector('video'); const found=new Map();
@@ -3756,12 +3781,12 @@ async function openQRScanner(){
       const vw=video.videoWidth,vh=video.videoHeight;
       // 1回に読めるQRは1つなので、範囲（全体・中央・左右・縦の帯）と読み方（そのまま／白黒化）を毎回切り替える
       tick.n=(tick.n||0)+1;
-      const REG=[[0,0,1,1],[0.2,0.2,0.6,0.6],[0,0,0.5,1],[0.5,0,0.5,1],[0,0,0.36,1],[0.32,0,0.36,1],[0.64,0,0.36,1],[0.25,0,0.5,1]];
+      const REG=[[0,0,1,1],[0.2,0.2,0.6,0.6],[0,0,0.5,1],[0.5,0,0.5,1],[0,0,0.36,1],[0.32,0,0.36,1],[0.64,0,0.36,1],[0.25,0,0.5,1],[0.3,0.3,0.4,0.4],[0.1,0.25,0.4,0.5],[0.5,0.25,0.4,0.5],[0.25,0.1,0.5,0.4],[0.25,0.5,0.5,0.4],[0.35,0.2,0.3,0.6]];   // 12/2：小さいQRを拡大して読む枠を足した
       const TH=[0,0,105,0,125,90];
       const regs=[REG[0],REG[1+(tick.n%(REG.length-1))]];
       for(const [fx,fy,fw,fh] of regs){
         const th=TH[tick.n%TH.length];
-        const sw=vw*fw,sh=vh*fh,sx=vw*fx,sy=vh*fy; const sc=Math.min(1.6,(th?900:1100)/Math.max(sw,sh));
+        const sw=vw*fw,sh=vh*fh,sx=vw*fx,sy=vh*fy; const sc=Math.min(fw*fh<0.3?2.6:1.6,(th?900:1100)/Math.max(sw,sh));
         c.width=Math.round(sw*sc); c.height=Math.round(sh*sc);
         ctx.drawImage(video,sx,sy,sw,sh,0,0,c.width,c.height);
         const d=ctx.getImageData(0,0,c.width,c.height);
@@ -3781,9 +3806,10 @@ async function openQRScanner(){
       const totals={}; vals.forEach(v=>{ if(v.sa) totals[v.sa.parity]=v.sa.total; });
       const need=Object.values(totals).reduce((a,b)=>a+b,0)||5;
       const info=parseShakenQR(vals);
-      document.getElementById('cam-status').textContent=`${found.size} / ${Math.max(need,5)} 読み取り`+(info.plate?`　${info.plate}`:'')+(info.chassis?`　${info.chassis}`:'');
+      const PG=(window.SHAKEN&&SHAKEN.qrProgress)?SHAKEN.qrProgress(vals):{kei:false,have:found.size,need:Math.max(need,5)};
+      document.getElementById('cam-status').textContent=(PG.have?(PG.kei?`${PG.have} 個読み取り（軽自動車：本証は2個・記録事項は6個）`:`${PG.have} / ${PG.need} 読み取り`):'QRコードを探しています…')+(info.plate?`　${info.plate}`:'')+(info.chassis?`　${info.chassis}`:'');
       const complete=Object.keys(totals).length>=2 && Object.entries(totals).every(([p,t])=>vals.filter(v=>v.sa&&v.sa.parity==p).length>=t);
-      if(complete || (info.plate&&info.chassis&&info.kata)){ setTimeout(finish,300); return; }
+      if(complete || PG.complete || (info.plate&&info.chassis&&info.kata)){ setTimeout(finish,300); return; }
     }
     setTimeout(tick,120);
   };
@@ -4425,6 +4451,7 @@ setCarType('国産車');
 buildPanelMap();
 render();
 document.getElementById('c-date').value=todayStr();
+try{ _frSyncEst(); }catch(e){}
 </script>
 <script>
 // ── 新しい版のお知らせ：GitHubのファイルが新しくなったら、画面の下に「更新する」を出す ──
