@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta name="ark-ver" content="e3648fb6be">
+<meta name="ark-ver" content="fbdd277e51">
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
@@ -181,6 +181,21 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .cam-btns .btn{justify-content:center;min-height:48px;}
 /* 連続撮影 */
 .cs-wrap video{object-fit:contain;background:#000;}
+.cs-wrap{--cc-b:10px;}
+/* 12/2：カメラのライト・ピント・ズーム */
+.ark-camctl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--cc-b,120px));z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:96vw;}
+.ark-camctl button{min-height:40px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:0 12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;}
+.ark-camctl button small{font-size:10px;font-weight:600;margin-left:4px;opacity:.8;}
+.ark-camctl button:disabled{opacity:.45;}
+.ark-camctl button.on{background:#ffe14d;color:#111;border-color:#ffe14d;}
+.ark-camctl .cc-z{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);border-radius:999px;padding:2px 6px;}
+.ark-camctl .cc-z button{min-height:34px;width:34px;padding:0;border-width:1px;}
+.ark-camctl .cc-z input{width:min(36vw,180px);accent-color:#ffe14d;}
+.ark-camctl .cc-z b{color:#fff;font-size:13px;min-width:38px;text-align:right;}
+.ark-camring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid #ffe14d;border-radius:12px;pointer-events:none;opacity:0;z-index:4;}
+.ark-camring.on{animation:arkRing 1.1s ease-out;}
+@keyframes arkRing{0%{opacity:1;transform:scale(1.4);}30%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(1);}}
+
 .cs-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s;}
 .cs-flash.on{opacity:.75;transition:none;}
 .cs-bar{display:flex;align-items:center;gap:10px;}
@@ -204,6 +219,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 @media (orientation:landscape) and (max-height:600px){
   .cam-ov.cs{flex-direction:row;}
   .cam-ov.cs .cam-wrap{height:100%;}
+  .cs-wrap{--cc-b:60px;}
   .cam-ov.cs .cs-thumbs{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:8px;right:150px;min-height:0;background:rgba(0,0,0,.35);border-radius:8px;padding:4px;z-index:3;}
   .cam-ov.cs .cs-thumbs img{height:40px;width:40px;}
   .cam-ov.cs .cs-thumbs:empty{display:none;}
@@ -780,7 +796,7 @@ html.locked,html.locked body{overflow:hidden;}
 </div>
 
 <!-- 代車カレンダー（作業ボード・見積りツールの共通ファイル。作業ボードのリポジトリにある。読めなくても見積りはふだんどおり使える） -->
-<script src="https://maekenms-ctrl.github.io/work-board/loaner-cal.js?v=2026-11-24"></script>
+<script src="https://maekenms-ctrl.github.io/work-board/loaner-cal.js?v=2026-12-02"></script>
 <script>
 // ─── State ───────────────────────────────────────────────
 const DEF_SETTINGS = {
@@ -2463,7 +2479,7 @@ function _sheetCar(v){
     if(/キンレン/.test(z)) return d===1||d===2?'レンタカー'+(d+2):'レンタカーK';
     if(/^レンタ(カー)?[1-4]$/.test(z)) return 'レンタカー'+d;
     return 'レンタカー5'; }   // 11/24：「レンタカー」だけ・ビジレンなどほかの会社は「その他レンタカー」（トヨレン・キンレンに書き換えると、その枠へ移る）
-  const T=[['フリード',/フリード/],['プリウス',/プリウス/],['フィット',/フィット/],['ミライース',/ミラ/],['ムーブ',/ムーヴ|ムーブ/],['ラパン',/ラパン/],['N-BOX',/N-?BOX|NBOX|エヌボックス|Nボックス/]];
+  const T=[['フリード',/フリード/],['プリウス',/プリウス/],['フィット',/フィット/],['ミライース',/ミラ/],['ムーブ',/ムーヴ|ムーブ/],['ラパン',/ラパン/],['N-BOX',/N-?BOX|NBOX|エヌボックス|Nボックス/],['スペーシア',/スペーシ|SPACIA/i]];
   for(const [n,re] of T) if(re.test(z)) return n;
   return '?';
 }
@@ -2590,7 +2606,7 @@ window.LCAL={
 // 共通ファイルが読めなかったとき（電波が弱いなど）：カレンダーの代わりにお知らせを出す。代車の車両一覧はここで用意して、見積りの代車欄は使えるようにする
 if(typeof _renderLoanerCal!=='function'){ window.openLoanerCal=()=>toast('代車カレンダーを読み込めませんでした。電波を確認して、見積りツールを開き直してください',7000); window._renderLoanerCal=()=>{};
   window.OPEN_END='9999-12-31'; window.RENTAL_ROWS=[{n:'レンタカー1',lab:'トヨレン①',ext:1},{n:'レンタカー2',lab:'トヨレン②',ext:1},{n:'レンタカー3',lab:'キンレン①',ext:1},{n:'レンタカー4',lab:'キンレン②',ext:1},{n:'レンタカー5',lab:'その他レンタカー',ext:1,multi:1}];
-  window.LOANER_CARS=[{n:'N-BOX'},{n:'ラパン',low:1},{n:'フィット',low:1},{n:'フリード'},{n:'プリウス',low:1},{n:'ミライース',low:1},{n:'ムーブ'}];
+  window.LOANER_CARS=[{n:'N-BOX'},{n:'ラパン',low:1},{n:'フィット',low:1},{n:'フリード'},{n:'プリウス',low:1},{n:'ミライース',low:1},{n:'ムーブ'},{n:'スペーシア'}];
   window.LOANER_KINDS=[{k:'鈑金塗装',c:'#E6FF1A'},{k:'整備',c:'#FF2BD6'},{k:'車検点検',c:'#00E5FF'}]; window._toLabel=d=>d===OPEN_END?'返却未定':d.slice(5).replace('-','/'); window._kinds=b=>Array.isArray(b.kinds)?b.kinds:[]; }
 function setPayKind(btn){
   ['paySelf','payVehicle','payProperty'].forEach(k=>customer[k]=false);
@@ -3708,6 +3724,59 @@ async function shakenFromBlob(f){
 let _qrCam=null;
 // ─── 連続撮影：アプリの中のカメラでシャッターを続けて押せる（最大10枚。「完了」で閉じる）───
 let _csCam=null;
+// ── 12/2：カメラのライト（フラッシュ）・ピント・ズーム ──
+//  ・ライト：端末とブラウザが対応しているとき（Android の Chrome など）だけ押せる
+//  ・ズーム：カメラのズームが使えるときはそれを使う。使えないときは画面の中央を拡大して、撮るときも中央を切り取る
+//  ・ピント：画面をタップした所に合わせる（対応していない端末は合わせ直しだけ）。🎯 ボタンで中央に合わせ直す
+//  ・2本指で広げる／つまむとズーム
+function arkCamCtl(box,video,stream){
+  const tr=stream&&stream.getVideoTracks?stream.getVideoTracks()[0]:null;
+  let caps={}; try{ caps=tr&&tr.getCapabilities?tr.getCapabilities():{}; }catch(e){}
+  const hasT=!!caps.torch, hasZ=!!(caps.zoom&&caps.zoom.max>caps.zoom.min);
+  const fm=Array.isArray(caps.focusMode)?caps.focusMode:[];
+  const C={z:1,dig:!hasZ,zmin:1,zmax:4,step:0.1,torch:false};
+  if(hasZ){ C.zmin=caps.zoom.min; C.zmax=Math.min(caps.zoom.max,10); C.step=caps.zoom.step||0.1; try{ C.z=(tr.getSettings().zoom)||C.zmin; }catch(e){ C.z=C.zmin; } }
+  const bar=document.createElement('div'); bar.className='ark-camctl';
+  bar.innerHTML=`<button type="button" class="cc-t"${hasT?'':' disabled title="この端末・ブラウザではライトを使えません"'}>🔦 ライト${hasT?'':'<small>使えません</small>'}</button>`
+    +`<span class="cc-z"><button type="button" class="cc-zo" aria-label="ズームを戻す">－</button><input type="range" min="${C.zmin}" max="${C.zmax}" step="${C.step}" value="${C.z}" aria-label="ズーム"><button type="button" class="cc-zi" aria-label="ズーム">＋</button><b>${(+C.z).toFixed(1)}×</b></span>`
+    +`<button type="button" class="cc-f">🎯 ピント</button>`;
+  bar.addEventListener('click',e=>e.stopPropagation()); bar.addEventListener('pointerdown',e=>e.stopPropagation());
+  const ring=document.createElement('div'); ring.className='ark-camring';
+  box.appendChild(ring); box.appendChild(bar);
+  const rng=bar.querySelector('input'), lab=bar.querySelector('b'), tb=bar.querySelector('.cc-t');
+  const setZ=z=>{ z=Math.max(C.zmin,Math.min(C.zmax,+z||C.zmin)); C.z=z; rng.value=z; lab.textContent=z.toFixed(1)+'×';
+    if(C.dig) video.style.transform=z>1?`scale(${z})`:''; else if(tr) tr.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{}); };
+  rng.oninput=()=>setZ(rng.value);
+  bar.querySelector('.cc-zi').onclick=()=>setZ(C.z+(C.zmax-C.zmin)/6);
+  bar.querySelector('.cc-zo').onclick=()=>setZ(C.z-(C.zmax-C.zmin)/6);
+  tb.onclick=async()=>{ if(!tr||!hasT) return; try{ await tr.applyConstraints({advanced:[{torch:!C.torch}]}); C.torch=!C.torch; tb.classList.toggle('on',C.torch); }catch(e){ try{ toast('ライトを点けられませんでした',3000); }catch(_){} } };
+  let ft=null;
+  const focusAt=async(nx,ny,px,py)=>{
+    ring.style.left=px+'px'; ring.style.top=py+'px'; ring.classList.remove('on'); void ring.offsetWidth; ring.classList.add('on');
+    if(!tr) return; const adv={};
+    if(fm.includes('single-shot')) adv.focusMode='single-shot'; else if(fm.includes('continuous')) adv.focusMode='continuous'; else if(fm.includes('manual')) adv.focusMode='continuous';
+    if('pointsOfInterest' in caps||true) adv.pointsOfInterest=[{x:nx,y:ny}];
+    try{ await tr.applyConstraints({advanced:[adv]}); }catch(e){ try{ if(adv.focusMode) await tr.applyConstraints({advanced:[{focusMode:adv.focusMode}]}); }catch(_){} }
+    clearTimeout(ft); if(adv.focusMode==='single-shot'&&fm.includes('continuous')) ft=setTimeout(()=>{ tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{}); },2500);
+  };
+  bar.querySelector('.cc-f').onclick=()=>{ const r=video.getBoundingClientRect(), b=box.getBoundingClientRect(); focusAt(0.5,0.5,r.left-b.left+r.width/2,r.top-b.top+r.height/2); };
+  // タップでピント、2本指でズーム
+  const pts=new Map(); let d0=0,z0=1,moved=false;
+  video.style.touchAction='none'; video.style.transformOrigin='50% 50%';
+  video.addEventListener('pointerdown',e=>{ pts.set(e.pointerId,[e.clientX,e.clientY]); moved=false; if(pts.size===2){ const [a,b]=[...pts.values()]; d0=Math.hypot(a[0]-b[0],a[1]-b[1]); z0=C.z; } });
+  video.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,[e.clientX,e.clientY]); if(pts.size===2&&d0>0){ moved=true; const [a,b]=[...pts.values()]; setZ(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0); } });
+  const up=e=>{ const one=pts.size===1&&!moved; pts.delete(e.pointerId); if(pts.size<2) d0=0;
+    if(one&&e.type==='pointerup'){ const r=video.getBoundingClientRect(), b=box.getBoundingClientRect(); const s=C.dig?C.z:1;
+      const nx=Math.max(0,Math.min(1,0.5+((e.clientX-r.left)/r.width-0.5)/s)), ny=Math.max(0,Math.min(1,0.5+((e.clientY-r.top)/r.height-0.5)/s));
+      focusAt(nx,ny,e.clientX-b.left,e.clientY-b.top); } };
+  video.addEventListener('pointerup',up); video.addEventListener('pointercancel',up);
+  return {
+    // 撮るとき：canvas に今の画面を描く（画面だけ拡大しているときは中央を切り取る）
+    draw(c){ const vw=video.videoWidth, vh=video.videoHeight; const z=C.dig?C.z:1; const sw=Math.round(vw/z), sh=Math.round(vh/z);
+      c.width=sw; c.height=sh; c.getContext('2d').drawImage(video,Math.round((vw-sw)/2),Math.round((vh-sh)/2),sw,sh,0,0,sw,sh); return c; },
+    off(){ try{ if(C.torch&&tr) tr.applyConstraints({advanced:[{torch:false}]}).catch(()=>{}); }catch(e){} clearTimeout(ft); }
+  };
+}
 async function camShoot(){
   if(photos.length>=PHOTO_MAX){ toast(`写真は最大${PHOTO_MAX}枚までです`,4000); return; }
   const ov=document.createElement('div'); ov.className='cam-ov cs'; ov.id='cs-ov';
@@ -3719,7 +3788,7 @@ async function camShoot(){
   const video=ov.querySelector('video'), shut=ov.querySelector('#cs-shut'), flash=ov.querySelector('.cs-flash'), sel=ov.querySelector('#cs-tag');
   const taken=[];
   const paint=()=>{ ov.querySelector('#cs-count').textContent=`${photos.length}／${PHOTO_MAX}枚`; ov.querySelector('#cs-thumbs').innerHTML=taken.map(p=>`<img src="${p.thumb}" alt="">`).join(''); shut.disabled=photos.length>=PHOTO_MAX; ov.querySelector('#cs-undo').disabled=!taken.length; };
-  const close=()=>{ if(_csCam){ _csCam.getTracks().forEach(t=>t.stop()); _csCam=null; } document.removeEventListener('visibilitychange',onHide); ov.remove(); renderPhotos(); if(taken.length) toast(`${taken.length}枚撮影しました`,3000); };
+  const close=()=>{ try{ ov._ctl&&ov._ctl.off(); }catch(e){} if(_csCam){ _csCam.getTracks().forEach(t=>t.stop()); _csCam=null; } document.removeEventListener('visibilitychange',onHide); ov.remove(); renderPhotos(); if(taken.length) toast(`${taken.length}枚撮影しました`,3000); };
   const onHide=()=>{ if(document.visibilityState==='hidden') close(); };
   ov.querySelector('#cs-done').onclick=close;
   ov.querySelector('#cs-undo').onclick=()=>{ const p=taken.pop(); if(!p) return; photos=photos.filter(x=>x!==p); paint(); };
@@ -3733,6 +3802,8 @@ async function camShoot(){
   }
   document.addEventListener('visibilitychange',onHide);
   video.srcObject=_csCam; await video.play().catch(()=>{});
+  const ctl=arkCamCtl(ov.querySelector('.cs-wrap'),video,_csCam);   // 12/2：ライト・ピント・ズーム
+  ov._ctl=ctl;
   paint();
   let busy=false;
   shut.onclick=async()=>{
@@ -3740,7 +3811,7 @@ async function camShoot(){
     if(photos.length>=PHOTO_MAX){ toast(`写真は最大${PHOTO_MAX}枚までです`,4000); return; }
     busy=true; flash.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>flash.classList.remove('on')));
     try{
-      const c=document.createElement('canvas'); c.width=video.videoWidth; c.height=video.videoHeight; c.getContext('2d').drawImage(video,0,0);
+      const c=ctl.draw(document.createElement('canvas'));
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
       const p=await _photoFromFile(new File([b],'shot.jpg',{type:'image/jpeg'}),sel.value||'');
       photos.push(p); taken.push(p); _shareFiles=null;
