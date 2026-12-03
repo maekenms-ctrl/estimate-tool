@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta name="ark-ver" content="fbdd277e51">
+<meta name="ark-ver" content="2028a6fa76">
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
@@ -2466,7 +2466,8 @@ try{ SHEET.url=localStorage.getItem('est-sheet-url')||''; }catch(e){}
 function _sheetDate(v){
   v=String(v||'').normalize('NFKC').trim(); if(!v) return '';
   let m=v.match(/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/); if(m) return _ymd(new Date(+m[1],+m[2]-1,+m[3]));
-  m=v.match(/^(\d{1,2})[\/.月](\d{1,2})/); if(m){ const t=new Date(); let best=null;
+  m=v.match(/^(\d{1,2})[\/月](\d{1,2})/); if(m){   // 12/3：「9.5」「10.5」は時間（9時半）なので日付にしない（「.」区切りの月日は読まない）
+   const t=new Date(); let best=null;
     for(const y of [t.getFullYear()-1,t.getFullYear(),t.getFullYear()+1]){ const d=new Date(y,+m[1]-1,+m[2]); if(!best||Math.abs(d-t)<Math.abs(best-t)) best=d; } return _ymd(best); }
   return '';
 }
